@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  --color-midnight: #101c25;
+  --color-midnight-soft: #1a2a36;
+  --color-mist: #e8efed;
+  --color-mist-light: #f3f7f6;
+  --color-sage: #d4e1de;
+  --color-sage-strong: #b9cbc7;
+  --color-teal-muted: #526f76;
+  --color-teal-deep: #395056;
+  --color-slate-ink: #3c4f59;
+  --color-amber-warn: #9f6720;
+  --color-amber-surface: #f2e8d9;
+  --color-amber-border: #d9be94;
+
+  --font-sans:
+    "Segoe UI Variable", "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono:
+    "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-mist);
+  color: var(--color-midnight);
+  font-family: var(--font-sans);
+}
+
+/* Mutes OpenStreetMap colors toward pale winter cartography so future data markers stay legible. */
+.mistline-map-tiles {
+  filter: saturate(0.28) brightness(1.03) contrast(0.92) hue-rotate(12deg);
+}
+
+.leaflet-container {
+  background-color: #dbe5e3;
+  font-family: var(--font-sans);
+  color: var(--color-midnight);
+}
+
+.leaflet-control-zoom {
+  border: 1px solid var(--color-sage-strong) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 6px rgba(16, 28, 37, 0.08) !important;
+  overflow: hidden;
+}
+
+.leaflet-control-zoom a {
+  background-color: rgba(243, 247, 246, 0.94) !important;
+  color: var(--color-midnight) !important;
+  border-bottom-color: var(--color-sage) !important;
+  width: 30px !important;
+  height: 30px !important;
+  line-height: 29px !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: var(--color-sage) !important;
+  color: var(--color-midnight) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(232, 239, 237, 0.88) !important;
+  color: var(--color-slate-ink) !important;
+  font-size: 10px !important;
+  border-top: 1px solid var(--color-sage);
+  border-left: 1px solid var(--color-sage);
+  padding: 2px 6px !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-teal-deep) !important;
+}
+
+/* Subtle diagonal hatching marks regions or metrics with no backing data yet. */
+.mist-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(82, 111, 118, 0.08) 6px,
+    rgba(82, 111, 118, 0.08) 7px
+  );
+}
+
+.mistline-map-select .leaflet-container {
+  cursor: crosshair;
+}
+
+.mistline-marker {
+  background: transparent;
+  border: none;
+}
+
+.leaflet-popup-content-wrapper {
+  background-color: var(--color-mist-light);
+  color: var(--color-midnight);
+  border: 1px solid var(--color-sage-strong);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(16, 28, 37, 0.14);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+  font-family: var(--font-sans);
+}
+
+.leaflet-popup-tip {
+  background-color: var(--color-mist-light);
+  border: 1px solid var(--color-sage-strong);
+  box-shadow: none;
+}
+
+.leaflet-popup-close-button {
+  color: var(--color-slate-ink) !important;
+  top: 6px !important;
+  right: 6px !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: var(--color-midnight) !important;
+}
