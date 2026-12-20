@@ -39,6 +39,7 @@ interface ViewportState {
 
 interface FogMapProps {
   observations: FogObservation[];
+  storageMode?: 'api' | 'local';
   selectedLocation: Coordinates | null;
   assessmentLocation: Coordinates | null;
   assessmentOutcome: AssessmentOutcome | null;
@@ -162,6 +163,7 @@ function ResetViewControl() {
 
 export function FogMap({
   observations,
+  storageMode = 'local',
   selectedLocation,
   assessmentLocation,
   assessmentOutcome,
@@ -174,10 +176,11 @@ export function FogMap({
     zoom: DEFAULT_ZOOM,
   });
 
+  const labelUnit = storageMode === 'api' ? 'report' : 'local report';
   const reportBadge =
     observations.length === 1
-      ? '1 local report'
-      : `${observations.length} local reports`;
+      ? `1 ${labelUnit}`
+      : `${observations.length} ${labelUnit}s`;
 
   return (
     <SectionCard

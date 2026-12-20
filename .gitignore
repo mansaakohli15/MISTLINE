@@ -1,11 +1,22 @@
-node_modules
-dist
-dist-ssr
+node_modules/
+dist/
+dist-ssr/
 *.local
 
 .env
+.env.local
 .env.*
 !.env.example
+
+__pycache__/
+*.pyc
+*.py[cod]
+.venv/
+venv/
+env/
+ENV/
+
+*.tsbuildinfo
 
 .vscode/*
 !.vscode/extensions.json

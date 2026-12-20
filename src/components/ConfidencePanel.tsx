@@ -1,6 +1,8 @@
 import {
+  AlertCircle,
   Clock,
   Crosshair,
+  Loader2,
   MapPin,
   ShieldAlert,
   ShieldCheck,
@@ -17,6 +19,10 @@ import { SectionCard } from './SectionCard';
 
 interface ConfidencePanelProps {
   assessment: AreaAssessment | null;
+  isLoading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+  sourceLabel?: string;
 }
 
 const OUTCOME_DISPLAY: Record<
@@ -48,8 +54,68 @@ const OUTCOME_DISPLAY: Record<
   },
 };
 
-export function ConfidencePanel({ assessment }: ConfidencePanelProps) {
+export function ConfidencePanel({
+  assessment,
+  isLoading = false,
+  error = null,
+  onRetry,
+  sourceLabel,
+}: ConfidencePanelProps) {
   const halfWindow = Math.round(ASSESSMENT_MAX_AGE_MINUTES * 0.5);
+
+  if (error && !assessment) {
+    return (
+      <SectionCard
+        id="confidence-panel"
+        eyebrow="Explainable Assessment Engine"
+        title="Confidence & Data Freshness"
+        subtitle={`Groups non-simulated reports within ${ASSESSMENT_RADIUS_KM} km and ${ASSESSMENT_MAX_AGE_MINUTES} min using Haversine distance.`}
+        icon={ShieldAlert}
+        badgeText="Assessment error"
+        badgeTone="amber"
+        className="h-full"
+      >
+        <div
+          role="alert"
+          className="space-y-2.5 rounded-sm border border-amber-border bg-amber-surface p-4 text-xs text-amber-warn"
+        >
+          <p className="flex items-start gap-2 font-medium">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </p>
+          {onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="rounded-sm border border-amber-border bg-mist-light px-2.5 py-1 font-mono text-[10px] font-medium text-midnight uppercase hover:bg-sage"
+            >
+              Retry assessment
+            </button>
+          ) : null}
+        </div>
+      </SectionCard>
+    );
+  }
+
+  if (isLoading && !assessment) {
+    return (
+      <SectionCard
+        id="confidence-panel"
+        eyebrow="Explainable Assessment Engine"
+        title="Confidence & Data Freshness"
+        subtitle={`Groups non-simulated reports within ${ASSESSMENT_RADIUS_KM} km and ${ASSESSMENT_MAX_AGE_MINUTES} min using Haversine distance.`}
+        icon={ShieldAlert}
+        badgeText="Loading"
+        badgeTone="neutral"
+        className="h-full"
+      >
+        <div className="flex items-center gap-2.5 rounded-sm border border-sage bg-mist/60 px-4 py-5 text-xs text-slate-ink">
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-teal-deep" aria-hidden="true" />
+          <span>Fetching area assessment from backend...</span>
+        </div>
+      </SectionCard>
+    );
+  }
 
   if (!assessment) {
     return (
@@ -118,15 +184,37 @@ export function ConfidencePanel({ assessment }: ConfidencePanelProps) {
   return (
     <SectionCard
       id="confidence-panel"
-      eyebrow="Explainable Assessment Engine"
+      eyebrow={
+        sourceLabel
+          ? `Explainable Assessment Engine · ${sourceLabel}`
+          : 'Explainable Assessment Engine'
+      }
       title="Confidence & Data Freshness"
       subtitle="Rule-based assessment with no invented confidence percentages or hidden assumptions."
       icon={OutcomeIcon}
-      badgeText={outcomeDisplay.label}
-      badgeTone={outcomeDisplay.badgeTone}
+      badgeText={isLoading ? 'Refreshing...' : outcomeDisplay.label}
+      badgeTone={isLoading ? 'neutral' : outcomeDisplay.badgeTone}
       bodyClassName="p-0 flex flex-col divide-y divide-sage"
       className="h-full"
     >
+      {error ? (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-2 border-b border-amber-border bg-amber-surface px-5 py-2 text-[11px] text-amber-warn"
+        >
+          <span>{error}</span>
+          {onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="shrink-0 font-mono text-[10px] font-semibold uppercase hover:underline"
+            >
+              Retry
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
       {/* 1. Current Visibility */}
       <div className={`border-l-4 px-5 py-4 ${outcomeDisplay.cardClass}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Inbox, LocateFixed, Trash2 } from 'lucide-react';
+import { AlertCircle, Inbox, Loader2, LocateFixed, Trash2 } from 'lucide-react';
 import type { Coordinates, FogObservation } from '../types/mistline';
 import {
   VERIFICATION_LABELS,
@@ -10,18 +10,62 @@ import {
 
 interface ObservationListProps {
   observations: FogObservation[];
+  storageMode: 'api' | 'local';
+  isLoading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   onFocusLocation: (coords: Coordinates) => void;
-  onDeleteObservation: (id: string) => void;
-  onClearAll: () => void;
+  onDeleteObservation?: (id: string) => void;
+  onClearAll?: () => void;
 }
 
 export function ObservationList({
   observations,
+  storageMode,
+  isLoading = false,
+  error = null,
+  onRetry,
   onFocusLocation,
   onDeleteObservation,
   onClearAll,
 }: ObservationListProps) {
   const [confirmClear, setConfirmClear] = useState(false);
+
+  if (isLoading && observations.length === 0) {
+    return (
+      <div className="p-5">
+        <div className="flex items-center gap-2.5 rounded-sm border border-sage bg-mist/60 px-4 py-5 text-xs text-slate-ink">
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-teal-deep" aria-hidden="true" />
+          <span>Loading observations from backend...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && observations.length === 0) {
+    return (
+      <div className="p-5">
+        <div
+          role="alert"
+          className="space-y-2.5 rounded-sm border border-amber-border bg-amber-surface p-4 text-xs text-amber-warn"
+        >
+          <p className="flex items-start gap-2 font-medium">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </p>
+          {onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="rounded-sm border border-amber-border bg-mist-light px-2.5 py-1 font-mono text-[10px] font-medium text-midnight uppercase hover:bg-sage"
+            >
+              Retry fetch
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   if (observations.length === 0) {
     return (
@@ -32,11 +76,14 @@ export function ObservationList({
           </div>
           <div>
             <h3 className="text-xs font-semibold text-midnight">
-              No local observations yet
+              {storageMode === 'api'
+                ? 'No backend observations yet'
+                : 'No local observations yet'}
             </h3>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-ink">
-              Click the map or enter coordinates above to record a report in
-              this browser. Nothing is pre-loaded or simulated.
+              {storageMode === 'api'
+                ? 'Click the map or enter coordinates above to submit a report to the configured backend. Nothing is pre-loaded or simulated.'
+                : 'Click the map or enter coordinates above to record a report in this browser. Nothing is pre-loaded or simulated.'}
             </p>
           </div>
         </div>
@@ -46,38 +93,68 @@ export function ObservationList({
 
   return (
     <div className="flex flex-col">
+      {error ? (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-2 border-b border-amber-border bg-amber-surface px-5 py-2 text-[11px] text-amber-warn"
+        >
+          <span className="truncate">{error}</span>
+          {onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="shrink-0 font-mono text-[10px] font-semibold uppercase hover:underline"
+            >
+              Retry
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="flex items-center justify-between gap-2 bg-mist/50 px-5 py-2.5">
-        <h3 className="font-mono text-[10px] font-semibold tracking-[0.1em] text-teal-deep uppercase">
-          Local Reports ({observations.length})
+        <h3 className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.1em] text-teal-deep uppercase">
+          <span>
+            {storageMode === 'api' ? 'Backend Reports' : 'Local Reports'} (
+            {observations.length})
+          </span>
+          {isLoading ? (
+            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+          ) : null}
         </h3>
-        {confirmClear ? (
-          <div className="flex items-center gap-2 text-[10px]">
+        {onClearAll ? (
+          confirmClear ? (
+            <div className="flex items-center gap-2 text-[10px]">
+              <button
+                type="button"
+                onClick={() => {
+                  onClearAll();
+                  setConfirmClear(false);
+                }}
+                className="font-mono font-semibold text-amber-warn uppercase hover:underline"
+              >
+                Confirm clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="font-mono text-slate-ink uppercase hover:underline"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
             <button
               type="button"
-              onClick={() => {
-                onClearAll();
-                setConfirmClear(false);
-              }}
-              className="font-mono font-semibold text-amber-warn uppercase hover:underline"
+              onClick={() => setConfirmClear(true)}
+              className="font-mono text-[10px] text-slate-ink uppercase transition-colors hover:text-amber-warn"
             >
-              Confirm clear
+              Clear all
             </button>
-            <button
-              type="button"
-              onClick={() => setConfirmClear(false)}
-              className="font-mono text-slate-ink uppercase hover:underline"
-            >
-              Cancel
-            </button>
-          </div>
+          )
         ) : (
-          <button
-            type="button"
-            onClick={() => setConfirmClear(true)}
-            className="font-mono text-[10px] text-slate-ink uppercase transition-colors hover:text-amber-warn"
-          >
-            Clear all
-          </button>
+          <span className="font-mono text-[9px] text-slate-ink/80 uppercase">
+            Managed by API
+          </span>
         )}
       </div>
 
@@ -114,15 +191,17 @@ export function ObservationList({
                   >
                     <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteObservation(obs.id)}
-                    title="Remove local report"
-                    aria-label="Remove local report"
-                    className="rounded-sm p-1 text-slate-ink/70 transition-colors hover:bg-amber-surface hover:text-amber-warn"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  {onDeleteObservation ? (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteObservation(obs.id)}
+                      title="Remove local report"
+                      aria-label="Remove local report"
+                      className="rounded-sm p-1 text-slate-ink/70 transition-colors hover:bg-amber-surface hover:text-amber-warn"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : null}
                 </div>
               </div>
 
@@ -142,7 +221,8 @@ export function ObservationList({
               ) : null}
 
               <p className="font-mono text-[10px] text-slate-ink/80">
-                {formatTimestamp(obs.createdAt)} · Local browser entry
+                {formatTimestamp(obs.createdAt)} ·{' '}
+                {storageMode === 'api' ? 'Backend record' : 'Local browser entry'}
               </p>
             </li>
           );

@@ -3,6 +3,8 @@ import { Menu, X } from 'lucide-react';
 
 interface HeaderProps {
   tagline: string;
+  modeLabel?: string;
+  modeTone?: 'amber' | 'teal';
 }
 
 const NAV_ITEMS = [
@@ -12,8 +14,18 @@ const NAV_ITEMS = [
   { label: 'Simulator', href: '#simulator-panel' },
 ];
 
-export function Header({ tagline }: HeaderProps) {
+export function Header({
+  tagline,
+  modeLabel = 'Local storage · No backend',
+  modeTone = 'amber',
+}: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const badgeClass =
+    modeTone === 'teal'
+      ? 'border-sage/35 bg-teal-muted/25 text-mist'
+      : 'border-[#9f6720]/45 bg-[#9f6720]/15 text-[#e7c99d]';
+  const dotClass = modeTone === 'teal' ? 'bg-[#8db2b9]' : 'bg-[#c98a3b]';
 
   return (
     <header className="sticky top-0 z-[500] border-b border-white/10 bg-midnight text-mist">
@@ -103,12 +115,11 @@ export function Header({ tagline }: HeaderProps) {
 
           <div className="hidden h-4 w-px bg-white/15 md:block" aria-hidden="true" />
 
-          <div className="hidden items-center gap-2 rounded-sm border border-[#9f6720]/45 bg-[#9f6720]/15 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.06em] text-[#e7c99d] uppercase sm:inline-flex">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-[#c98a3b]"
-              aria-hidden="true"
-            />
-            <span>Local storage · No backend</span>
+          <div
+            className={`hidden items-center gap-2 rounded-sm border px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.06em] uppercase sm:inline-flex ${badgeClass}`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} aria-hidden="true" />
+            <span>{modeLabel}</span>
           </div>
 
           <button
@@ -144,12 +155,13 @@ export function Header({ tagline }: HeaderProps) {
               </a>
             ))}
           </div>
-          <div className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 font-mono text-[10px] tracking-[0.06em] text-[#e7c99d] uppercase sm:hidden">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-[#c98a3b]"
-              aria-hidden="true"
-            />
-            <span>Local storage · No backend</span>
+          <div
+            className={`mt-3 flex items-center gap-2 border-t border-white/10 pt-3 font-mono text-[10px] tracking-[0.06em] uppercase sm:hidden ${
+              modeTone === 'teal' ? 'text-sage' : 'text-[#e7c99d]'
+            }`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} aria-hidden="true" />
+            <span>{modeLabel}</span>
           </div>
         </nav>
       ) : null}

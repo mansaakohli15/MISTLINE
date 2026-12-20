@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Crosshair, Send } from 'lucide-react';
+import { AlertCircle, Crosshair, Loader2, Send } from 'lucide-react';
 import type {
   Coordinates,
   NewObservationInput,
@@ -8,10 +8,19 @@ import type {
 } from '../types/mistline';
 import { VISIBILITY_CATEGORIES, VISIBILITY_RANGES } from '../utils/visibility';
 
+export interface SubmitObservationResult {
+  ok: boolean;
+  error?: string;
+  details?: string[];
+}
+
 interface ObservationFormProps {
+  storageMode: 'api' | 'local';
   mapSelection: { coords: Coordinates; nonce: number } | null;
   onDraftLocationChange: (coords: Coordinates | null) => void;
-  onSubmitObservation: (input: NewObservationInput) => void;
+  onSubmitObservation: (
+    input: NewObservationInput,
+  ) => Promise<SubmitObservationResult> | SubmitObservationResult;
 }
 
 function parseCoordinate(raw: string, min: number, max: number): number | null {
@@ -27,6 +36,7 @@ function parseCoordinate(raw: string, min: number, max: number): number | null {
 }
 
 export function ObservationForm({
+  storageMode,
   mapSelection,
   onDraftLocationChange,
   onSubmitObservation,
@@ -37,6 +47,11 @@ export function ObservationForm({
   const [lngInput, setLngInput] = useState('');
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<{ lat?: string; lng?: string }>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<{
+    message: string;
+    details?: string[];
+  } | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
 
   // Sync only on map clicks so manual typing like "-" or "12." is never overwritten.
@@ -74,8 +89,11 @@ export function ObservationForm({
     updateDraftPin(latInput, value);
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) {
+      return;
+    }
 
     const lat = parseCoordinate(latInput, -90, 90);
     const lng = parseCoordinate(lngInput, -180, 180);
@@ -90,24 +108,41 @@ export function ObservationForm({
 
     if (nextErrors.lat || nextErrors.lng) {
       setErrors(nextErrors);
+      setSubmitError(null);
       setSavedNotice(false);
       return;
     }
 
-    onSubmitObservation({
-      latitude: lat!,
-      longitude: lng!,
-      visibilityCategory: category,
-      visibilityRange: range,
-      description,
-    });
+    setIsSubmitting(true);
+    setSubmitError(null);
+    setSavedNotice(false);
 
-    setLatInput('');
-    setLngInput('');
-    setDescription('');
-    setErrors({});
-    setSavedNotice(true);
-    onDraftLocationChange(null);
+    try {
+      const result = await onSubmitObservation({
+        latitude: lat!,
+        longitude: lng!,
+        visibilityCategory: category,
+        visibilityRange: range,
+        description,
+      });
+
+      if (!result.ok) {
+        setSubmitError({
+          message: result.error ?? 'Could not save observation.',
+          details: result.details,
+        });
+        return;
+      }
+
+      setLatInput('');
+      setLngInput('');
+      setDescription('');
+      setErrors({});
+      setSavedNotice(true);
+      onDraftLocationChange(null);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -262,28 +297,71 @@ export function ObservationForm({
 
       <button
         type="submit"
-        className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-midnight px-3.5 py-2 text-xs font-semibold text-mist transition-colors hover:bg-midnight-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-muted"
+        disabled={isSubmitting}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-midnight px-3.5 py-2 text-xs font-semibold text-mist transition-colors hover:bg-midnight-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-muted disabled:cursor-not-allowed disabled:opacity-65"
       >
-        <Send className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Save local report</span>
+        {isSubmitting ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+        ) : (
+          <Send className="h-3.5 w-3.5" aria-hidden="true" />
+        )}
+        <span>
+          {isSubmitting
+            ? storageMode === 'api'
+              ? 'Submitting to backend...'
+              : 'Saving report...'
+            : storageMode === 'api'
+              ? 'Submit report to backend'
+              : 'Save local report'}
+        </span>
       </button>
 
       <div className="flex items-start justify-between gap-2 text-[10px] leading-snug text-slate-ink">
-        <span>
-          Stored locally in{' '}
-          <code className="font-mono text-midnight">localStorage</code>, marked{' '}
-          <strong className="font-medium text-amber-warn">unverified</strong>,
-          and tagged with a random browser installation ID (not verified human
-          identity).
-        </span>
+        {storageMode === 'api' ? (
+          <span>
+            Sent to the configured backend API, marked{' '}
+            <strong className="font-medium text-amber-warn">unverified</strong>,
+            and tagged with this browser&apos;s random installation ID (not
+            verified human identity).
+          </span>
+        ) : (
+          <span>
+            Stored locally in{' '}
+            <code className="font-mono text-midnight">localStorage</code>, marked{' '}
+            <strong className="font-medium text-amber-warn">unverified</strong>,
+            and tagged with a random browser installation ID (not verified human
+            identity).
+          </span>
+        )}
       </div>
+
+      {submitError ? (
+        <div
+          role="alert"
+          className="space-y-1 rounded-sm border border-amber-border bg-amber-surface px-3 py-2 text-[11px] text-amber-warn"
+        >
+          <p className="flex items-start gap-1.5 font-medium">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{submitError.message}</span>
+          </p>
+          {submitError.details && submitError.details.length > 0 ? (
+            <ul className="ml-5 list-disc space-y-0.5 text-[10px]">
+              {submitError.details.map((detail) => (
+                <li key={detail}>{detail}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
 
       {savedNotice ? (
         <p
           role="status"
           className="rounded-sm border border-teal-muted/35 bg-teal-muted/10 px-2.5 py-1.5 text-[11px] font-medium text-teal-deep"
         >
-          Saved locally as unverified and plotted on the map.
+          {storageMode === 'api'
+            ? 'Submitted to backend as unverified and plotted on the map.'
+            : 'Saved locally as unverified and plotted on the map.'}
         </p>
       ) : null}
     </form>
