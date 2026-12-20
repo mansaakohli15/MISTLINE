@@ -17,6 +17,7 @@ env/
 ENV/
 
 *.tsbuildinfo
+mistline-lambda.zip
 
 .vscode/*
 !.vscode/extensions.json
