@@ -3,7 +3,7 @@ import { Header } from '../components/Header';
 import { FogMap } from '../components/FogMap';
 import { ObservationsPanel } from '../components/ObservationsPanel';
 import { ConfidencePanel } from '../components/ConfidencePanel';
-import { SimulatorPlaceholder } from '../components/SimulatorPlaceholder';
+import { SimulatorPanel } from '../components/SimulatorPanel';
 import type { SubmitObservationResult } from '../components/ObservationForm';
 import { ApiError, mistlineApi } from '../services/api';
 import {
@@ -386,7 +386,7 @@ export function DashboardPage() {
             />
           </div>
           <div className="lg:col-span-4">
-            <SimulatorPlaceholder />
+            <SimulatorPanel />
           </div>
         </div>
       </main>

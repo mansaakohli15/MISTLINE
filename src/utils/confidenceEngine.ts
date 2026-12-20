@@ -59,14 +59,11 @@ function meetsTwoThirds(agreeing: number, total: number): boolean {
   return total > 0 && agreeing * 3 >= total * 2;
 }
 
-/**
- * Pure, storage-free visibility assessment intended to run identically in the browser or AWS Lambda.
- * Missing, stale, simulated, or conflicting evidence always degrades to insufficient_information.
- */
-export function assessAreaConfidence(
+function evaluateObservations(
   observations: readonly FogObservation[],
   targetLocation: Coordinates,
-  options: AssessmentOptions = {},
+  options: AssessmentOptions,
+  allowSimulatedOnly: boolean,
 ): AreaAssessment {
   const nowMs = options.nowMs ?? Date.now();
   const radiusKm = options.radiusKm ?? ASSESSMENT_RADIUS_KM;
@@ -86,7 +83,7 @@ export function assessAreaConfidence(
   const latestByReporter = new Map<string, { obs: FogObservation; ts: number }>();
 
   for (const obs of observations) {
-    if (obs.sourceType === 'simulated') {
+    if (obs.sourceType === 'simulated' && !allowSimulatedOnly) {
       simulatedExcludedCount += 1;
       continue;
     }
@@ -250,4 +247,33 @@ export function assessAreaConfidence(
     reason,
     notes,
   };
+}
+
+/**
+ * Pure, storage-free visibility assessment intended to run identically in the browser or AWS Lambda.
+ * Missing, stale, simulated, or conflicting evidence always degrades to insufficient_information.
+ */
+export function assessAreaConfidence(
+  observations: readonly FogObservation[],
+  targetLocation: Coordinates,
+  options: AssessmentOptions = {},
+): AreaAssessment {
+  return evaluateObservations(observations, targetLocation, options, false);
+}
+
+/**
+ * Isolated simulation-only evaluator sharing the exact production rules.
+ * Rejects any non-simulated observation so real and simulated evidence can never mix.
+ */
+export function assessSimulatedObservations(
+  observations: readonly FogObservation[],
+  targetLocation: Coordinates,
+  options: AssessmentOptions = {},
+): AreaAssessment {
+  if (observations.some((obs) => obs.sourceType !== 'simulated')) {
+    throw new Error(
+      'Simulation assessment accepts only observations with sourceType="simulated".',
+    );
+  }
+  return evaluateObservations(observations, targetLocation, options, true);
 }
