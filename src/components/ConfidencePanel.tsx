@@ -140,9 +140,10 @@ export function ConfidencePanel({
                 No map location selected for assessment
               </h3>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-ink">
-                Click any point on the map, enter coordinates, or focus a saved
-                report to evaluate local visibility, corroboration, freshness,
-                and geographic coverage.
+                Click any point on the map (opens near Jabalpur, India), enter
+                coordinates, or focus a saved report to evaluate visibility,
+                corroboration, freshness, and coverage. Blank areas mean missing
+                data, not clear weather.
               </p>
             </div>
           </div>
@@ -249,7 +250,7 @@ export function ConfidencePanel({
       {/* 2–4. Keep evidence/corroboration, freshness, and geographic coverage visually distinct. */}
       <div className="grid grid-cols-1 divide-y divide-sage md:grid-cols-3 md:divide-x md:divide-y-0">
         {/* Evidence & Corroboration */}
-        <div className="p-4">
+        <div className="min-w-0 p-4">
           <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.1em] text-teal-deep uppercase">
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Evidence &amp; Corroboration</span>
@@ -317,7 +318,7 @@ export function ConfidencePanel({
         </div>
 
         {/* Data Freshness */}
-        <div className="p-4">
+        <div className="min-w-0 p-4">
           <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.1em] text-teal-deep uppercase">
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Data Freshness</span>
@@ -367,7 +368,7 @@ export function ConfidencePanel({
         </div>
 
         {/* Geographic Coverage */}
-        <div className="p-4">
+        <div className="min-w-0 p-4">
           <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.1em] text-teal-deep uppercase">
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Geographic Coverage</span>

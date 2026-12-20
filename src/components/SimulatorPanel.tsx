@@ -89,12 +89,17 @@ export function SimulatorPanel() {
           </div>
         </fieldset>
 
-        <p className="text-[11px] leading-relaxed text-slate-ink">
-          <strong className="font-semibold text-midnight">
-            {selectedScenario.name}:
-          </strong>{' '}
-          {selectedScenario.summary}
-        </p>
+        <div className="space-y-1">
+          <p className="text-[11px] leading-relaxed text-slate-ink">
+            <strong className="font-semibold text-midnight">
+              {selectedScenario.name}:
+            </strong>{' '}
+            {selectedScenario.summary}
+          </p>
+          <p className="text-[10px] leading-snug text-teal-deep">
+            Expected outcome: {selectedScenario.expectedLesson}
+          </p>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -121,7 +126,7 @@ export function SimulatorPanel() {
       {result ? (
         <div
           aria-live="polite"
-          className="space-y-3 rounded-sm border border-amber-border/90 bg-mist-light p-3.5"
+          className="space-y-3 rounded-sm border border-amber-border/90 border-l-4 border-l-amber-warn bg-mist-light p-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-[9px] font-semibold tracking-[0.1em] text-amber-warn uppercase">

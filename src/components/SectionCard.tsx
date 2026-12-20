@@ -43,11 +43,11 @@ export function SectionCard({
       className={`flex scroll-mt-20 flex-col overflow-hidden rounded-md border border-sage-strong/90 bg-mist-light shadow-[0_1px_2px_rgba(16,28,37,0.04)] ${className}`}
     >
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-sage bg-mist/65 px-5 py-3.5">
-        <div className="flex items-start gap-3">
+        <div className="flex min-w-0 items-start gap-3">
           <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-sage-strong bg-mist-light text-teal-deep">
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
-          <div>
+          <div className="min-w-0">
             {eyebrow ? (
               <p className="font-mono text-[10px] font-medium tracking-[0.12em] text-teal-muted uppercase">
                 {eyebrow}
@@ -62,7 +62,7 @@ export function SectionCard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {headerRight}
           {badgeText ? (
             <span

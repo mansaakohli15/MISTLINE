@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, Crosshair, Loader2, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Crosshair, Loader2, Send } from 'lucide-react';
 import type {
   Coordinates,
   NewObservationInput,
@@ -147,14 +147,20 @@ export function ObservationForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-3.5 p-5">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xs font-semibold text-midnight">
-          Log visibility report
-        </h3>
-        <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.06em] text-amber-warn uppercase">
-          <Crosshair className="h-3 w-3" aria-hidden="true" />
-          <span>Click map or enter</span>
-        </span>
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold text-midnight">
+            Log visibility report
+          </h3>
+          <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.06em] text-amber-warn uppercase">
+            <Crosshair className="h-3 w-3" aria-hidden="true" />
+            <span>Click map or enter</span>
+          </span>
+        </div>
+        <p className="text-[11px] leading-snug text-slate-ink">
+          1. Select a point on the map or enter coordinates · 2. Choose
+          observed visibility · 3. Submit report.
+        </p>
       </div>
 
       <fieldset>
@@ -232,6 +238,7 @@ export function ObservationForm({
             onChange={(event) => handleLatChange(event.target.value)}
             placeholder="-90 to 90"
             aria-invalid={Boolean(errors.lat)}
+            aria-describedby={errors.lat ? 'obs-lat-error' : undefined}
             className={`w-full rounded-sm border bg-white/80 px-2.5 py-2 font-mono text-xs tabular-nums text-midnight placeholder:font-sans placeholder:text-slate-ink/50 focus:outline-none focus-visible:ring-2 ${
               errors.lat
                 ? 'border-amber-warn focus-visible:ring-amber-warn/30'
@@ -239,7 +246,10 @@ export function ObservationForm({
             }`}
           />
           {errors.lat ? (
-            <p className="mt-1 text-[10px] leading-snug text-amber-warn">
+            <p
+              id="obs-lat-error"
+              className="mt-1 text-[10px] leading-snug text-amber-warn"
+            >
               {errors.lat}
             </p>
           ) : null}
@@ -260,6 +270,7 @@ export function ObservationForm({
             onChange={(event) => handleLngChange(event.target.value)}
             placeholder="-180 to 180"
             aria-invalid={Boolean(errors.lng)}
+            aria-describedby={errors.lng ? 'obs-lng-error' : undefined}
             className={`w-full rounded-sm border bg-white/80 px-2.5 py-2 font-mono text-xs tabular-nums text-midnight placeholder:font-sans placeholder:text-slate-ink/50 focus:outline-none focus-visible:ring-2 ${
               errors.lng
                 ? 'border-amber-warn focus-visible:ring-amber-warn/30'
@@ -267,7 +278,10 @@ export function ObservationForm({
             }`}
           />
           {errors.lng ? (
-            <p className="mt-1 text-[10px] leading-snug text-amber-warn">
+            <p
+              id="obs-lng-error"
+              className="mt-1 text-[10px] leading-snug text-amber-warn"
+            >
               {errors.lng}
             </p>
           ) : null}
@@ -298,7 +312,8 @@ export function ObservationForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-midnight px-3.5 py-2 text-xs font-semibold text-mist transition-colors hover:bg-midnight-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-muted disabled:cursor-not-allowed disabled:opacity-65"
+        aria-busy={isSubmitting}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-midnight px-3.5 py-2.5 text-xs font-semibold text-mist transition-colors hover:bg-midnight-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-muted disabled:cursor-not-allowed disabled:opacity-65"
       >
         {isSubmitting ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -316,24 +331,25 @@ export function ObservationForm({
         </span>
       </button>
 
-      <div className="flex items-start justify-between gap-2 text-[10px] leading-snug text-slate-ink">
+      <p className="rounded-sm border border-sage bg-mist/55 px-2.5 py-2 text-[10px] leading-snug text-slate-ink">
         {storageMode === 'api' ? (
-          <span>
-            Sent to the configured backend API, marked{' '}
-            <strong className="font-medium text-amber-warn">unverified</strong>,
-            and tagged with this browser&apos;s random installation ID (not
-            verified human identity).
-          </span>
+          <>
+            Sent to the configured backend API and marked{' '}
+            <strong className="font-semibold text-amber-warn">unverified</strong>.
+            Reports are personal visibility estimates — not certified
+            measurements or verified human identity.
+          </>
         ) : (
-          <span>
-            Stored locally in{' '}
-            <code className="font-mono text-midnight">localStorage</code>, marked{' '}
-            <strong className="font-medium text-amber-warn">unverified</strong>,
-            and tagged with a random browser installation ID (not verified human
-            identity).
-          </span>
+          <>
+            Stored in this browser&apos;s{' '}
+            <code className="font-mono text-midnight">localStorage</code> and
+            marked{' '}
+            <strong className="font-semibold text-amber-warn">unverified</strong>.
+            Reports are personal visibility estimates — not certified
+            measurements or verified human identity.
+          </>
         )}
-      </div>
+      </p>
 
       {submitError ? (
         <div
@@ -357,11 +373,14 @@ export function ObservationForm({
       {savedNotice ? (
         <p
           role="status"
-          className="rounded-sm border border-teal-muted/35 bg-teal-muted/10 px-2.5 py-1.5 text-[11px] font-medium text-teal-deep"
+          className="flex items-start gap-1.5 rounded-sm border border-teal-muted/35 bg-teal-muted/10 px-2.5 py-2 text-[11px] font-medium text-teal-deep"
         >
-          {storageMode === 'api'
-            ? 'Submitted to backend as unverified and plotted on the map.'
-            : 'Saved locally as unverified and plotted on the map.'}
+          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            {storageMode === 'api'
+              ? 'Submitted to backend as unverified and plotted on the map.'
+              : 'Saved locally as unverified and plotted on the map.'}
+          </span>
         </p>
       ) : null}
     </form>

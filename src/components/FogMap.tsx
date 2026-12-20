@@ -28,8 +28,9 @@ import {
 } from '../utils/visibility';
 import { SectionCard } from './SectionCard';
 
-const DEFAULT_CENTER: [number, number] = [20, 0];
-const DEFAULT_ZOOM = 2;
+// Centered near Jabalpur, India so the default viewport opens on a useful regional view.
+const DEFAULT_CENTER: [number, number] = [23.1815, 79.9864];
+const DEFAULT_ZOOM = 5;
 
 interface ViewportState {
   lat: number;
@@ -152,6 +153,7 @@ function ResetViewControl() {
       <button
         type="button"
         onClick={() => map.setView(DEFAULT_CENTER, DEFAULT_ZOOM)}
+        title="Reset map to India view centered near Jabalpur"
         className="inline-flex items-center gap-1.5 rounded-sm border border-sage-strong bg-mist-light/95 px-2.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.06em] text-midnight uppercase shadow-[0_1px_4px_rgba(16,28,37,0.08)] transition-colors hover:bg-sage focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-muted"
       >
         <LocateFixed className="h-3.5 w-3.5 text-teal-deep" aria-hidden="true" />
@@ -324,14 +326,15 @@ export function FogMap({
                     <strong className="font-semibold text-midnight">
                       Coverage unknown.
                     </strong>{' '}
-                    Click the map to select a point and log a local report.
+                    Click the map to select a location for assessment or report
+                    submission.
                   </>
                 ) : (
                   <>
                     <strong className="font-semibold text-midnight">
-                      Unverified local layer.
+                      Unverified reports.
                     </strong>{' '}
-                    Blank areas still indicate missing data, not clear weather.
+                    Blank areas indicate missing data, not clear weather.
                   </>
                 )}
               </span>

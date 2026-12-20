@@ -402,7 +402,7 @@ export function DashboardPage() {
           </p>
           <p className="font-mono text-[10px] tracking-[0.06em] text-sage/60 uppercase">
             {STORAGE_MODE === 'api'
-              ? 'Backend API mode · Not deployed to AWS'
+              ? 'Backend API mode · Unverified reports'
               : 'Local browser storage · No backend connected'}
           </p>
         </div>
