@@ -10,7 +10,7 @@ MISTLINE is a localized visibility monitoring dashboard built around honest unce
 
 - **Web App:** [https://mistline-rho.vercel.app/](https://mistline-rho.vercel.app/)
 - **Source Code:** [https://github.com/mansaakohli15/MISTLINE](https://github.com/mansaakohli15/MISTLINE)
-- **Demo Video (YouTube):** *[Placeholder — add demo video URL before final submission]*
+- **Demo Video (YouTube):** [https://youtu.be/HmnY0PU_W2I?si=Ol7HeeaMHlwIgMJF](https://youtu.be/HmnY0PU_W2I?si=Ol7HeeaMHlwIgMJF)
 
 ---
 
