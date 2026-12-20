@@ -14,6 +14,9 @@ MISTLINE is a localized visibility monitoring dashboard built around honest unce
 
 ---
 
+
+<img width="1917" height="1017" alt="image" src="https://github.com/user-attachments/assets/1af35b78-007a-492a-9fb5-93ec45098319" />
+
 ## The Problem
 
 Broad regional weather forecasts often smooth over micro-climates where dense fog forms along rivers, valleys, highways, or low-lying urban pockets. At the same time, crowdsourced dashboards frequently create false reassurance by leaving unobserved areas visually identical to clear areas or allowing one person's repeated posts to skew a warning.
@@ -49,6 +52,9 @@ MISTLINE addresses both issues:
 - **Isolated Deterministic Simulator:** Built-in sandbox scenarios demonstrating corroboration, sparse coverage, and stale decay without touching live data or APIs.
 
 ---
+
+<img width="1915" height="1016" alt="image" src="https://github.com/user-attachments/assets/b926a0ee-a950-4296-a256-24c646f8a39c" />
+
 
 ## Simulator
 
